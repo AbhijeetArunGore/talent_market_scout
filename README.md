@@ -160,11 +160,13 @@ uv run mypy src tests
 
 | Capability | Status |
 | :--- | :--- |
-| Phases 1–7 Core (Adzuna/Mock, LangGraph HITL, Analytics, `MarketBrief`, FastAPI, Streamlit) | **Implemented & Tested** (SQLite + Mocked Providers/LLM) |
-| Phase 8 Persistence, Migrations, `ResearchWorker`, Redis Cache/Rate-Limit | **Implemented & Tested with SQLite / `FakeRedis`** |
-| Real PostgreSQL (`SKIP LOCKED`, `AsyncPostgresSaver`) & Real Redis | **Blocked / Not Yet Verified** (pending live Postgres/Redis test servers) |
-| Clean `uv.lock` & `--extra postgres` Sync | **Blocked** (pending PyPI network resolution) |
-| Authentication, RBAC, Docker Compose, Observability | **Not Implemented** (Phases 9–10) |
+| Phases 1–7 Core (Adzuna/Mock, LangGraph HITL, Analytics, `MarketBrief`, FastAPI, Streamlit) | **Implemented & Tested** (`80 passed, 5 skipped` offline suite; Ruff, format, Mypy passing) |
+| Phase 8 PostgreSQL 16 (`alembic upgrade head`, `SKIP LOCKED`, `AsyncPostgresSaver`) & Redis 7 (TTL, Rate-Limit, Fail-Closed) | **Verified in GitHub Actions CI** (`40b0d59`: `8 passed in 2.10s` in `postgres-redis-integration`) |
+| Combined API → PostgreSQL → `ResearchWorker` → Redis → Restarted API E2E | **Verified in GitHub Actions CI** (`40b0d59`) |
+| Clean `--extra postgres` Dependency Install & `pip-audit` Security Scan | **Verified in GitHub Actions CI** (`40b0d59`; local `.venv` still uses `--no-sync` due to local PyPI DNS timeout) |
+| Live External Providers (`Adzuna`, `Ollama`) | **Opt-in** (live tests skipped by default unless credentials/server are configured) |
+| Phase 9 (Docker Compose, Nginx, Prometheus, Grafana, OpenTelemetry, Locust) | **Planned** (Next Milestone) |
+| Phase 10 (Multi-Tenant Auth, RBAC, Ownership, Backup/DR, Optional Kafka/K8s) | **Planned** |
 
 ## 13. Contributing & License
 
@@ -172,19 +174,20 @@ uv run mypy src tests
 - **Production-Readiness Checklist:** See [docs/operations/production-readiness.md](docs/operations/production-readiness.md).
 - **License:** Pending repository owner license selection (no license granted by default).
 
-## 13. Data-Source Policy
+## 14. Data-Source Policy
 
-- Job advertisements will be retrieved exclusively through authorized APIs (Adzuna) with explicit source IDs, URLs, and retrieval timestamps.
+- Job advertisements are retrieved exclusively through authorized APIs (Adzuna) with explicit source IDs, URLs, and retrieval timestamps.
 - No unauthorized scraping of job boards.
 - No fabricated market counts, salaries, or skill statistics. Data gaps (such as snippet-only descriptions or undisclosed salaries) are reported explicitly.
 
-## 14. Security Considerations
+## 15. Security Considerations
 
 - Secrets (`ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `DATABASE_URL`, `REDIS_URL`) are typed as `SecretStr` and loaded strictly from environment variables.
 - Structured logging automatically redacts sensitive key names.
 - `.gitignore` excludes `.env`, local databases, caches, logs, and private learning materials.
 
-## 15. Known Limitations
+## 16. Known Limitations
 
-- Phase 1 exposes only health endpoints; market research workflows are not yet active.
-- `GET /health/ready` reports planned dependencies (`ollama`, `adzuna`, `postgres`, `redis`) as `unverified` or `not_configured` until their respective phases implement live health probes.
+- **Not yet production-ready:** Containerized deployment, reverse proxy/TLS, Prometheus/Grafana/OpenTelemetry observability, Locust load testing (Phase 9), and multi-tenant authentication/RBAC (Phase 10) are not yet implemented.
+- **Local environment constraint:** On the local development workstation, PyPI DNS timeouts currently keep `.venv` on `--no-sync` / system-site-packages; clean `--extra postgres` installation and real PostgreSQL/Redis integration are verified via GitHub Actions CI.
+- **Security audit coverage note:** `pip-audit` reports zero known vulnerabilities in locked dependencies; local package `talent-market-scout (0.1.0)` is not on PyPI and is excluded from PyPI lookup.
