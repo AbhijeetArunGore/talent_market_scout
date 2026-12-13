@@ -37,5 +37,7 @@ jobs:
             exit 1
           fi
 
-      - name: Run pip-audit on dependencies
-        run: uvx pip-audit
+      - name: Install dependencies and audit with pip-audit
+        run: |
+          uv sync --python 3.12
+          uv run --with pip-audit pip-audit
