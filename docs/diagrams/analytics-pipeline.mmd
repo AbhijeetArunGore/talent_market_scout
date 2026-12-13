@@ -1,0 +1,15 @@
+flowchart LR
+    Postings["Validated Unique JobPostings"] --> DQ["assess_data_quality"]
+    Postings --> Comp["analyze_compensation (Currency/Period/Predicted Isolated)"]
+    Postings --> Rec["analyze_recency (UTC Snapshot Buckets)"]
+    Postings --> Geo["analyze_geography & analyze_employers"]
+    Extractions["JobSkillExtractions"] --> Skills["aggregate_skill_metrics & Co-occurrence"]
+    Postings --> Exp["analyze_experience_and_employment"]
+    Extractions --> Exp
+    Skills --> Cmp["compare_skills / compare_cities"]
+    Geo --> Cmp
+    DQ --> Conf["assess_confidence (6 Dimensions)"]
+    Comp --> Conf
+    Rec --> Conf
+    Conf --> Insights["generate_deterministic_insights (Evidence IDs + URLs)"]
+    Insights --> Report["MarketIntelligenceReport"]

@@ -1,0 +1,14 @@
+flowchart TD
+    Intel["Deterministic MarketIntelligenceReport"] --> Facts["build_market_brief_facts"]
+    Facts --> Check{"report_status == INSUFFICIENT_EVIDENCE?"}
+    Check -- "Yes (Abstain)" --> Out["MarketBrief (INSUFFICIENT_EVIDENCE)"]
+    Check -- "No" --> LLM["BriefNarrativeDraft (LLM + Pydantic extra=forbid)"]
+    LLM -- "Valid & Citations OK" --> Complete["MarketBrief (LLM Narrative)"]
+    LLM -- "LLMConnectionError" --> Fallback["Deterministic Fallback Summary"]
+    LLM -- "Malformed / Bad Citation & retries left" --> Retry["Retry with Validation Feedback"]
+    Retry --> LLM
+    LLM -- "Retries Exhausted" --> Fallback
+    Fallback --> CompleteFallback["MarketBrief (fallback_used=True)"]
+    Complete --> Export["JSON Export & Deterministic 13-Section Markdown"]
+    CompleteFallback --> Export
+    Out --> Export

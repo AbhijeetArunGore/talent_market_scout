@@ -1,0 +1,35 @@
+erDiagram
+    research_runs ||--o| market_reports : "has_report"
+    research_runs ||--o{ execution_records : "has_executions"
+    research_runs ||--o{ audit_events : "logs_events"
+
+    research_runs {
+        string id PK
+        string thread_id UK
+        string lifecycle_status
+        string approval_status
+        int execution_attempt
+        datetime created_at
+    }
+    market_reports {
+        string id PK
+        string report_id UK
+        string thread_id FK
+        string report_status
+        json market_brief_json
+    }
+    execution_records {
+        string id PK
+        string thread_id FK
+        string execution_status
+        int attempt_count
+        string worker_id
+        datetime lease_expires_at
+    }
+    audit_events {
+        string id PK
+        string thread_id FK
+        string event_type
+        string actor
+        datetime created_at
+    }

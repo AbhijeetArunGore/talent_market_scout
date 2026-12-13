@@ -1,0 +1,19 @@
+flowchart TD
+    Start(["START"]) --> AnalyzeReq["analyze_request (LLM + Pydantic)"]
+    AnalyzeReq -- "Valid" --> Plan["plan_research (LLM + Pydantic)"]
+    AnalyzeReq -- "Invalid / Failed" --> EndNode(["END"])
+    Plan -- "Planned" --> ValidatePlan["validate_plan (Pydantic + Limits)"]
+    Plan -- "Failed" --> EndNode
+    ValidatePlan -- "Pending" --> Approval["human_approval (LangGraph interrupt + SQLite)"]
+    ValidatePlan -- "Failed" --> EndNode
+    Approval -- "Approved / Edited" --> Retrieve["retrieve_jobs (BaseJobProvider)"]
+    Approval -- "Invalid / Revision Required" --> Approval
+    Approval -- "Rejected" --> EndNode
+    Retrieve -- "Jobs > 0" --> Extract["extract_skills (LLM + Sanitization)"]
+    Retrieve -- "Zero Jobs / Failed" --> EndNode
+    Extract -- "Extracted" --> Metrics["analyze_market (Deterministic Python)"]
+    Extract -- "Failed" --> EndNode
+    Metrics --> Report["generate_report (LLM Narrative)"]
+    Report -- "Generated" --> Validate["validate_report (Python + Evidence Check)"]
+    Report -- "Failed" --> EndNode
+    Validate --> EndNode

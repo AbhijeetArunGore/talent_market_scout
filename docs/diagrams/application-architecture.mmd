@@ -1,0 +1,9 @@
+flowchart TB
+    User["Recruiter / User"] --> UI["Streamlit UI (frontend/app.py)"]
+    UI -- "HTTP + JSON (TalentScoutApiClient)" --> API["FastAPI Backend (src/talent_scout/main.py)"]
+    API --> ResearchSvc["Research Lifecycle Service (services/research.py)"]
+    API --> Tracker["RunTracker (Async Background Tasks)"]
+    ResearchSvc --> Graph["LangGraph StateGraph (HITL + Analytics + Reporting)"]
+    Graph --> Providers["AdzunaJobProvider / MockJobProvider"]
+    Graph --> LLM["OllamaLLMClient / MockLLMClient"]
+    Graph --> SQLite["SQLite Checkpointer (AsyncSqliteSaver)"]

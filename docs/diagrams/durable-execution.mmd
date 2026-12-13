@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant API as FastAPI
+    participant DB as PostgreSQL/SQLAlchemy
+    participant Redis as Redis
+    participant Worker as ResearchWorker
+    participant LG as LangGraph + Checkpointer
+
+    API->>DB: Persist research_runs (awaiting_approval)
+    API->>Redis: Check rate limit
+    API->>DB: Enqueue execution_records (pending) + audit_events
+    Worker->>DB: Claim execution (SKIP LOCKED + lease_expires_at)
+    Worker->>LG: resume_market_research(thread_id, Command(resume))
+    LG-->>Worker: Validated MarketBrief
+    Worker->>DB: Upsert market_reports BEFORE marking completed
+    Worker->>DB: Mark execution_records completed + research_runs completed
+    API->>Redis: Cache MarketBrief (TTL) on GET /report

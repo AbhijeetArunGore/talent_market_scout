@@ -1,0 +1,14 @@
+flowchart LR
+    Req["Hiring Request / JobSearchQuery"] --> Tool["search_jobs LangChain Tool (Phase 2)"]
+    Tool --> Provider["AdzunaJobProvider / MockJobProvider (Phase 2)"]
+    Provider --> Raw["RawJobPage + Provenance"]
+    Raw --> Norm["Normalized JobPosting + Count Accounting"]
+    Norm --> Dedup["Deterministic Deduplication"]
+    Dedup --> Split{"Count > 200? (Phase 5)"}
+    Split -- "Yes" --> Batches["Parallel Deterministic Batches"]
+    Split -- "No" --> Single["Single-Batch Analysis"]
+    Batches --> Merge["Deterministic Aggregation"]
+    Single --> Merge
+    Merge --> Stats["Demand, Salary, Skills, Confidence"]
+    Stats --> LLM["Ollama Narrative Synthesis (Phase 6)"]
+    LLM --> Output["MarketBrief (JSON + Markdown + Evidence IDs)"]

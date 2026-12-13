@@ -1,0 +1,26 @@
+flowchart TB
+    User["User / Recruiter"]
+    UI["Streamlit UI (Planned - Phase 7)"]
+    API["FastAPI Backend (Implemented - Phase 1 Health)"]
+    Tool["LangChain search_jobs Tool (Implemented - Phase 2)"]
+    Providers["BaseJobProvider / AdzunaJobProvider / MockJobProvider (Implemented - Phase 2)"]
+    Graph["LangGraph StateGraph (Planned - Phases 3-4)"]
+    LLM["Ollama Local LLM (External / Planned - Phase 3)"]
+    Adzuna["Adzuna Job API (External)"]
+    Analytics["Deterministic Analytics Engine (Planned - Phase 5)"]
+    Brief["Structured Market Brief JSON/MD (Planned - Phase 6)"]
+    PG["PostgreSQL (Planned - Phase 8)"]
+    Redis["Redis (Planned - Phase 8)"]
+
+    User --> UI
+    UI --> API
+    API --> Graph
+    Graph --> LLM
+    Graph --> Tool
+    Tool --> Providers
+    Providers --> Adzuna
+    Graph --> Analytics
+    Analytics --> Brief
+    API -.-> PG
+    API -.-> Redis
+    Graph -.-> PG
