@@ -180,7 +180,7 @@ async def test_real_redis_cache_ttl_rate_limit_and_failure_policy() -> None:
         _env_file=None,  # type: ignore[call-arg]
         app_env="test",
         redis_url=SecretStr(redis_url),
-        redis_cache_ttl_seconds=2,
+        redis_cache_ttl_seconds=10,
         rate_limit_enabled=True,
         rate_limit_fail_closed=True,
     )
