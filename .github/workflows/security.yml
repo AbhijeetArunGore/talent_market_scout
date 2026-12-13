@@ -37,7 +37,7 @@ jobs:
             exit 1
           fi
 
-      - name: Install dependencies and audit with pip-audit
+      - name: Install dependencies (including postgres extra) and audit with pip-audit
         run: |
-          uv sync --python 3.12
+          uv sync --python 3.12 --extra postgres
           uv run --with pip-audit pip-audit

@@ -55,7 +55,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U tms_ci -d talent_scout_ci"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -91,6 +91,7 @@ jobs:
 
       - name: Run real PostgreSQL & Redis integration suite
         env:
+          TMS_REQUIRE_REAL_INFRA: "1"
           TMS_TEST_DATABASE_URL: postgresql+psycopg://tms_ci:tms_ci_password@127.0.0.1:5432/talent_scout_ci
           TMS_TEST_REDIS_URL: redis://127.0.0.1:6379/0
         run: uv run pytest tests/integration/test_phase8_real_infra.py tests/integration/test_phase8_persistence.py -v

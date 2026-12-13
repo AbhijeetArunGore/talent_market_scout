@@ -40,6 +40,15 @@ from talent_scout.worker import ResearchWorker
 
 _PG_URL = os.getenv("TMS_TEST_DATABASE_URL")
 _REDIS_URL = os.getenv("TMS_TEST_REDIS_URL")
+_REQUIRE_REAL = os.getenv("TMS_REQUIRE_REAL_INFRA") == "1"
+
+
+def _ensure_env(value: str | None, name: str) -> str:
+    if value:
+        return value
+    if _REQUIRE_REAL:
+        pytest.fail(f"{name} must be set when TMS_REQUIRE_REAL_INFRA=1.")
+    pytest.skip(f"{name} not set.")
 
 
 def _pg_settings() -> Settings:
@@ -56,14 +65,14 @@ def _pg_settings() -> Settings:
     )
 
 
-@pytest.mark.skipif(not _PG_URL, reason="TMS_TEST_DATABASE_URL not set.")
 @pytest.mark.anyio
 async def test_real_postgres_migrations_crud_skip_locked_and_checkpointing() -> None:
     """Verify Alembic, repositories, SKIP LOCKED, lease recovery, and AsyncPostgresSaver."""
-    assert _PG_URL is not None
+    pg_url = _ensure_env(_PG_URL, "TMS_TEST_DATABASE_URL")
     cfg = Config("alembic.ini")
-    cfg.set_main_option("sqlalchemy.url", _PG_URL)
-    command.upgrade(cfg, "head")
+    cfg.set_main_option("sqlalchemy.url", pg_url)
+    # Run Alembic in a worker thread because env.py calls asyncio.run()
+    await asyncio.to_thread(command.upgrade, cfg, "head")
 
     settings = _pg_settings()
     db = DatabaseManager(settings)
@@ -163,15 +172,14 @@ async def test_real_postgres_migrations_crud_skip_locked_and_checkpointing() -> 
         await db.dispose()
 
 
-@pytest.mark.skipif(not _REDIS_URL, reason="TMS_TEST_REDIS_URL not set.")
 @pytest.mark.anyio
 async def test_real_redis_cache_ttl_rate_limit_and_failure_policy() -> None:
     """Verify real Redis PING, cache TTL/invalidation, concurrent rate limit, and fail-closed."""
-    assert _REDIS_URL is not None
+    redis_url = _ensure_env(_REDIS_URL, "TMS_TEST_REDIS_URL")
     settings = Settings(
         _env_file=None,  # type: ignore[call-arg]
         app_env="test",
-        redis_url=SecretStr(_REDIS_URL),
+        redis_url=SecretStr(redis_url),
         redis_cache_ttl_seconds=2,
         rate_limit_enabled=True,
         rate_limit_fail_closed=True,
@@ -222,13 +230,11 @@ async def test_real_redis_cache_ttl_rate_limit_and_failure_policy() -> None:
         await rm_bad.close()
 
 
-@pytest.mark.skipif(
-    not (_PG_URL and _REDIS_URL),
-    reason="TMS_TEST_DATABASE_URL and TMS_TEST_REDIS_URL required.",
-)
 @pytest.mark.anyio
 async def test_combined_api_worker_postgres_and_redis_e2e() -> None:
     """Verify full API -> Postgres -> Worker -> Postgres/Redis -> API restart flow."""
+    _ensure_env(_PG_URL, "TMS_TEST_DATABASE_URL")
+    _ensure_env(_REDIS_URL, "TMS_TEST_REDIS_URL")
     settings = _pg_settings()
     provider = SpyMockProvider(records=[*SYNTHETIC_ADZUNA_PAGE_1, *SYNTHETIC_ADZUNA_PAGE_2])
     llm = _build_happy_llm()
