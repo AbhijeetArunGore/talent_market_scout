@@ -1,0 +1,44 @@
+# Git and editor metadata
+.git/
+.github/
+.gitignore
+.gitattributes
+.editorconfig
+.cursorrules
+
+# Python environments and caches
+.venv/
+.venv-*/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Local databases, logs, and runtime data
+data/
+logs/
+*.sqlite
+*.sqlite3
+*.db
+*.log
+
+# Documentation, tests, samples, and local notes (keep README.md for hatchling)
+*.md
+!README.md
+docs/
+education/
+learning_notes/
+samples/
+scripts/
+tests/
