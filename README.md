@@ -156,10 +156,21 @@ uv run ruff format --check src tests
 uv run mypy src tests
 ```
 
-## 12. Current Implementation Status
+## 12. Current Implementation & Verification Status
 
-- **Current Phase:** Phase 8 (PostgreSQL/SQLAlchemy Persistence, Durable Worker, & Redis Integration) — **Implemented & Verified via Unit, Alembic Migration, Durable Worker, Redis Policy, API, and HITL Tests** (live PostgreSQL/Redis server tests and live Adzuna/Ollama tests require local running services/credentials).
-- **Not Yet Implemented:** Authentication/multi-tenant RBAC, Docker Compose, Nginx, Prometheus/Grafana/OpenTelemetry, and Kafka/Kubernetes.
+| Capability | Status |
+| :--- | :--- |
+| Phases 1–7 Core (Adzuna/Mock, LangGraph HITL, Analytics, `MarketBrief`, FastAPI, Streamlit) | **Implemented & Tested** (SQLite + Mocked Providers/LLM) |
+| Phase 8 Persistence, Migrations, `ResearchWorker`, Redis Cache/Rate-Limit | **Implemented & Tested with SQLite / `FakeRedis`** |
+| Real PostgreSQL (`SKIP LOCKED`, `AsyncPostgresSaver`) & Real Redis | **Blocked / Not Yet Verified** (pending live Postgres/Redis test servers) |
+| Clean `uv.lock` & `--extra postgres` Sync | **Blocked** (pending PyPI network resolution) |
+| Authentication, RBAC, Docker Compose, Observability | **Not Implemented** (Phases 9–10) |
+
+## 13. Contributing & License
+
+- **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+- **Production-Readiness Checklist:** See [docs/operations/production-readiness.md](docs/operations/production-readiness.md).
+- **License:** Pending repository owner license selection (no license granted by default).
 
 ## 13. Data-Source Policy
 
